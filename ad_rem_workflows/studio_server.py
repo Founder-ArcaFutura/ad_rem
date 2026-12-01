@@ -1,7 +1,7 @@
 """Loopback-only studio and JSON service for trusted local use."""
 import argparse
 from base64 import b64decode
-from contextlib import closing
+from contextlib import ExitStack, closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import import_module
 import json
@@ -9,6 +9,7 @@ import mimetypes
 from pathlib import Path
 import re
 import sqlite3
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
 from ad_rem_intelligence.connectors import registry as connector_registry
@@ -16,6 +17,11 @@ from ad_rem_intelligence.providers import ProviderSettings, registry as provider
 from ad_rem_intelligence.runtime import bind_workspace, intelligence
 from ad_rem_memory.application import READ_GRANTS, RUN_GRANTS, local_memory
 from ad_rem_memory.modules import install as install_memory
+from ad_rem_daily.modules import install as install_daily
+from ad_rem_segments.daily_adapter import install as install_segmented_daily
+from ad_rem_segments.processors import LocalAnalysis
+from ad_rem_segments.runtime import SegmentRuntime, install as install_segments
+from ad_rem_segments.storage import SegmentStore
 from ad_rem_memory.ontology import MemoryError
 from .builtins import make_registry
 from .catalogue import install as install_catalogue
@@ -159,12 +165,22 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValidationError("Explicit approval is required")
             return {"name": workflow, "version": service.approve(
                 workflow, data["graph"], base_version=base, digest=data["digest"],
-                operator="local-studio", grants=FIXTURE_GRANTS | RUN_GRANTS,
+                operator="local-studio", grants=FIXTURE_GRANTS | RUN_GRANTS | self.server.daily_grants,
             )}
         if route in ("/api/preview", "/api/runs"):
             preview = route == "/api/preview"
-            grants = (READ_GRANTS if preview else RUN_GRANTS) | self.server.memory_provider_grants
-            with self.memory_context(service.db,grants) as context:
+            grants = (READ_GRANTS if preview else RUN_GRANTS) | self.server.memory_provider_grants | self.server.daily_grants
+            with self.memory_context(service.db,grants) as context, ExitStack() as cleanup:
+                context.daily_db = self.server.daily_db
+                if self.server.segments_db:
+                    store = SegmentStore(self.server.segments_db,self.server.memory_workspace)
+                    if preview:
+                        scratch = cleanup.enter_context(TemporaryDirectory())
+                        ephemeral = SegmentStore(Path(scratch)/"preview.sqlite",store.workspace)
+                        ephemeral.configure(store.domains())
+                        store = ephemeral
+                    context.segments = SegmentRuntime(store,self.server.registry,
+                                                      frozenset(grants),LocalAnalysis())
                 if preview:
                     return run(service.registry, data["graph"], grants=FIXTURE_GRANTS | grants, context=context)
                 workflow, version = identity(data, version_key="version")
@@ -197,10 +213,13 @@ def identity(data, version_key="base_version"):
 
 def create_server(database, port=0, plugins=(), *, memory_database=None, memory_workspace="local",
                   memory_classifier=None, memory_strategies=None, memory_provider_grants=(),
-                  providers=None, connectors=None, retention_days=None):
+                  providers=None, connectors=None, retention_days=None, daily_db=None, segments_db=None):
     registry = make_registry()
     install_catalogue(registry)
     install_memory(registry)
+    install_daily(registry)
+    install_segments(registry)
+    install_segmented_daily(registry)
     install_research(registry)
     for plugin in plugins:
         import_module(plugin).install(registry)
@@ -212,6 +231,11 @@ def create_server(database, port=0, plugins=(), *, memory_database=None, memory_
     server.database = database
     server.memory_database = memory_database or Path(database).with_suffix(".memory.sqlite")
     server.memory_workspace = memory_workspace
+    server.daily_db = daily_db
+    server.daily_grants = frozenset({"daily.read"}) if daily_db else frozenset()
+    server.segments_db = segments_db
+    if segments_db:
+        server.daily_grants |= {"segments.run"}
     server.providers = providers or provider_registry()
     server.connectors = connectors or connector_registry()
     server.retention_days = retention_days
@@ -235,10 +259,12 @@ def main():
     parser.add_argument("--memory-db", type=Path, default=Path("ad-rem-memory.sqlite"))
     parser.add_argument("--workspace", default="local")
     parser.add_argument("--retention-days", type=int)
+    parser.add_argument("--daily-db", type=Path)
+    parser.add_argument("--segments-db", type=Path)
     args = parser.parse_args()
     with create_server(args.db.resolve(), args.port, args.plugin,
                        memory_database=args.memory_db.resolve(), memory_workspace=args.workspace,
-                       retention_days=args.retention_days) as server:
+                       retention_days=args.retention_days, daily_db=args.daily_db, segments_db=args.segments_db) as server:
         print(f"Ad Rem Studio: http://127.0.0.1:{server.server_port}/", flush=True)
         try:
             server.serve_forever()

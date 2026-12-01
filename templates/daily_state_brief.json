@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "nodes": {
+    "snapshot": {
+      "module": [
+        "daily.snapshot",
+        1
+      ]
+    },
+    "current": {
+      "module": [
+        "daily.project",
+        1
+      ],
+      "inputs": {
+        "snapshot": [
+          "snapshot",
+          "snapshot"
+        ]
+      }
+    },
+    "commitments": {
+      "module": [
+        "daily.commitments",
+        1
+      ],
+      "inputs": {
+        "snapshot": [
+          "snapshot",
+          "snapshot"
+        ],
+        "current": [
+          "current",
+          "current"
+        ]
+      }
+    },
+    "recent": {
+      "module": [
+        "daily.history",
+        1
+      ],
+      "inputs": {
+        "snapshot": [
+          "snapshot",
+          "snapshot"
+        ],
+        "current": [
+          "current",
+          "current"
+        ]
+      }
+    },
+    "constraints": {
+      "module": [
+        "daily.constraints",
+        1
+      ],
+      "inputs": {
+        "snapshot": [
+          "snapshot",
+          "snapshot"
+        ]
+      }
+    },
+    "assemble": {
+      "module": [
+        "daily.assemble",
+        1
+      ],
+      "inputs": {
+        "snapshot": [
+          "snapshot",
+          "snapshot"
+        ],
+        "current": [
+          "current",
+          "current"
+        ],
+        "tasks": [
+          "commitments",
+          "tasks"
+        ],
+        "history": [
+          "recent",
+          "history"
+        ],
+        "strategy": [
+          "constraints",
+          "strategy"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "brief": [
+      "assemble",
+      "brief"
+    ]
+  }
+}

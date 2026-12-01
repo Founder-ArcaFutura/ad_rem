@@ -11,8 +11,10 @@ def canonical(value):
 
 
 class WorkflowService:
-    def __init__(self, db, registry):
+    def __init__(self, db, registry, *, initialize=True):
         self.db, self.registry = db, registry
+        if not initialize:
+            return
         db.executescript("""
             CREATE TABLE IF NOT EXISTS workflow_versions (
                 workflow TEXT NOT NULL, version INTEGER NOT NULL, graph TEXT NOT NULL,
@@ -97,7 +99,7 @@ class WorkflowService:
                             (run_id, workflow, version))
         try:
             result = run(self.registry, graph, grants=grants, context=context, allowed_effects=allowed_effects)
-            sensitive = {"memory.form", "memory.recall", "memory.persist"} & capabilities(self.registry, graph)
+            sensitive = {"memory.form", "memory.recall", "memory.persist", "daily.read", "segments.run"} & capabilities(self.registry, graph)
             recorded = result if not sensitive else {
                 "status": result["status"], "outputs": {}, "details_retained": False,
                 "trace": [{"node": step["node"], "module": step["module"], "status": step["status"]}

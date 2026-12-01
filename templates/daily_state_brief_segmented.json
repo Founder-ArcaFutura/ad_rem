@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "nodes": {
+    "catalogue": {
+      "module": [
+        "daily.segment_index",
+        1
+      ],
+      "config": {
+        "as_of": "",
+        "lookback_days": 3
+      }
+    },
+    "plan": {
+      "module": [
+        "domains.plan",
+        1
+      ],
+      "config": {
+        "workflow": "daily.segment_worker",
+        "page_members": 8,
+        "max_records": 32,
+        "max_context_bytes": 18000
+      },
+      "inputs": {
+        "catalogue": [
+          "catalogue",
+          "catalogue"
+        ]
+      }
+    },
+    "stages": {
+      "module": [
+        "workflows.iterate",
+        1
+      ],
+      "config": {
+        "concurrency": 1,
+        "lease_seconds": 300
+      },
+      "inputs": {
+        "plan": [
+          "plan",
+          "plan"
+        ]
+      }
+    },
+    "merge": {
+      "module": [
+        "daily.segment_merge",
+        1
+      ],
+      "inputs": {
+        "stages": [
+          "stages",
+          "stages"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "brief": [
+      "merge",
+      "brief"
+    ],
+    "synthesis": [
+      "merge",
+      "synthesis"
+    ]
+  }
+}

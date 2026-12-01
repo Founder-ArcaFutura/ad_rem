@@ -1,5 +1,37 @@
 __pycache__/
+
+# Local databases
 *.sqlite
 *.sqlite-journal
 *.sqlite-shm
 *.sqlite-wal
+.adrem-pilot/
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+
+
+
+# Private operational data
+.adrem-pilot/
+.adrem-private/
+private-data/
+exports/
+
+# Credentials and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local model artifacts
+*.gguf
+*.safetensors
+*.onnx
+
+# Generated dependencies and caches
+__pycache__/
+node_modules/
+.venv/

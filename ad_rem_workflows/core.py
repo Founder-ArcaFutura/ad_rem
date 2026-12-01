@@ -184,8 +184,16 @@ def capabilities(registry, graph):
     }
 
 
-def run(registry, graph, *, grants=(), context=None, allowed_effects=()):
-    order = validate(registry, graph)
+def run(registry, graph, *, grants=(), context=None, allowed_effects=(),
+        external=None, input_ports=None, include_trace_values=True):
+    bindings = external or {}
+    ports = input_ports or {}
+    if bindings.keys() - ports.keys() or any(port not in bindings and not contract.optional
+                                            for port, contract in ports.items()):
+        raise ValidationError("Workflow input bindings do not match the declared ports")
+    for port,value in bindings.items():
+        registry.check(ports[port],value)
+    order = validate(registry, graph, ports)
     if capabilities(registry, graph) - set(grants):
         raise ValidationError("Execution requires additional permissions")
     trace = []
@@ -233,7 +241,9 @@ def run(registry, graph, *, grants=(), context=None, allowed_effects=()):
                     status, result = "failed", {}
                     entry["error"] = str(exc) if isinstance(exc, ValidationError) else type(exc).__name__
             statuses[name], results[name] = status, result
-            entry.update(status=status, outputs=sorted(result), result=deepcopy(result))
+            entry.update(status=status, outputs=sorted(result))
+            if include_trace_values:
+                entry["result"] = deepcopy(result)
             trace.append(entry)
 
         emitted = {name: results[node][port] for name, (node, port) in graph["outputs"].items()
@@ -242,5 +252,5 @@ def run(registry, graph, *, grants=(), context=None, allowed_effects=()):
             return emitted, "failed"
         return emitted, "completed" if len(emitted) == len(graph["outputs"]) else "incomplete"
 
-    outputs, status = execute(graph, order, {}, "")
+    outputs, status = execute(graph, order, bindings, "")
     return {"status": status, "outputs": outputs, "trace": trace}
