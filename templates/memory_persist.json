@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "nodes": {
+    "persist": {
+      "module": [
+        "persist.approved",
+        1
+      ],
+      "config": {
+        "approval": ""
+      },
+      "inputs": {}
+    }
+  },
+  "outputs": {
+    "receipt": [
+      "persist",
+      "receipt"
+    ]
+  }
+}

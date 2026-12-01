@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "nodes": [
+    { "type": "open_commitments" },
+    { "type": "recent_activity", "days": 7 },
+    { "type": "assemble_briefing" }
+  ]
+}

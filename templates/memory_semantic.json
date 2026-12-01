@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "nodes": {
+    "intent": {
+      "module": [
+        "scope.memory_intent",
+        1
+      ],
+      "config": {
+        "kind": "",
+        "query": "observatory"
+      },
+      "inputs": {}
+    },
+    "retrieve": {
+      "module": [
+        "memory.recall_semantic",
+        1
+      ],
+      "config": {},
+      "inputs": {
+        "intent": [
+          "intent",
+          "intent"
+        ]
+      }
+    },
+    "assemble": {
+      "module": [
+        "context.memory",
+        1
+      ],
+      "config": {
+        "task": "research",
+        "reason": "Embedding-ranked evidence for the research question."
+      },
+      "inputs": {
+        "batch": [
+          "retrieve",
+          "batch"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "context": [
+      "assemble",
+      "context"
+    ]
+  }
+}

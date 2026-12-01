@@ -1,0 +1,76 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.55 system-ui, sans-serif;
+  color: #222724;
+  background: #f5f4ef;
+  --ink: #222724;
+  --muted: #515b53;
+  --rule: #d7dbd2;
+  --green: #285541;
+  --pale: #eaf1e9;
+  --paper: #fffefa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--green); text-underline-offset: .18em; }
+button, input { font: inherit; }
+:focus-visible { outline: 2px solid #336746; outline-offset: 4px; }
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1rem max(1.25rem, calc((100% - 71rem) / 2));
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: .85rem;
+}
+.brand { font: bold 1.5rem Georgia, serif; text-decoration: none; color: var(--ink); }
+main { max-width: 73.5rem; margin: auto; padding: 2.7rem 1.25rem 4rem; }
+.heading { margin-bottom: 1.75rem; }
+.eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+h1 { margin: .25rem 0; font: 400 clamp(2.4rem, 5vw, 3.85rem)/1.1 Georgia, serif; letter-spacing: -.035em; }
+h2 { font: 400 1.58rem/1.22 Georgia, serif; margin: 0; }
+h3 { margin: 0; font-size: .99rem; }
+.heading > p:last-child { margin: .65rem 0 0; color: var(--muted); }
+.layout { display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.63fr); gap: 1.25rem; align-items: start; }
+.panel { background: var(--paper); border: 1px solid var(--rule); border-radius: .75rem; padding: clamp(1rem, 3vw, 1.75rem); }
+.steps { list-style: none; padding: 0 0 0 .5rem; margin: 1.5rem 0; }
+.steps li { position: relative; padding: 0 0 1.15rem 1.15rem; border-left: 1px solid #b8c9b9; }
+.steps li:last-child { padding-bottom: 0; border-color: transparent; }
+.steps li::before { content: ""; position: absolute; top: .35rem; left: -.28rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--green); }
+.steps p { margin: .25rem 0 0; color: var(--muted); font-size: .9rem; }
+.steps label { display: block; font-size: .85rem; margin-top: .4rem; color: var(--muted); }
+.input-row { display: flex; align-items: center; gap: .55rem; margin-top: .3rem; color: var(--muted); }
+input[type=number] { width: 5.75rem; border: 1px solid #899589; border-radius: .35rem; padding: .42rem .55rem; background: white; color: var(--ink); }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+button { border: 1px solid var(--green); border-radius: .4rem; padding: .55rem .85rem; background: transparent; color: var(--green); font-weight: 650; cursor: pointer; }
+button:hover { background: var(--pale); }
+button.primary { background: var(--green); color: white; }
+button.primary:hover { background: #163d2a; }
+.actions a { margin-left: .25rem; font-size: .88rem; }
+.output-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding-bottom: .95rem; border-bottom: 1px solid var(--rule); }
+.version { display: inline-block; background: var(--pale); color: var(--green); border-radius: 1rem; padding: .18rem .68rem; font-size: .8rem; font-weight: 700; }
+.output section { margin-top: 1.1rem; }
+.output h3 > span { margin-left: .35rem; color: var(--muted); font-weight: 500; }
+.records { list-style: none; padding: 0; margin: .28rem 0 0; }
+.records li { border-bottom: 1px solid var(--rule); }
+summary { cursor: pointer; padding: .62rem 0; color: var(--green); }
+.record-title { color: var(--ink); font-weight: 620; }
+.meta { display: block; margin-left: 1rem; color: var(--muted); font-size: .83rem; }
+.records details > p, .records details > a { margin: 0 0 .5rem 1rem; }
+.records details > a { display: inline-block; }
+.empty { color: var(--muted); }
+.trace { margin-top: 1rem; }
+.trace ol { padding-left: 1.4rem; margin: 0; }
+.trace li { padding: .28rem 0; }
+.trace li span:last-child { margin-left: .6rem; color: var(--muted); }
+.notice { border-left: 3px solid #9b4928; background: #f8ede5; padding: .75rem 1rem; }
+.source { max-width: 42rem; }
+.source dt { font-weight: 700; }
+.source dd { margin: 0 0 .8rem; overflow-wrap: anywhere; }
+@media (max-width: 44rem) {
+  main { padding-top: 1.7rem; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}

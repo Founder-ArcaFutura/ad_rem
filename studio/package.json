@@ -1,0 +1,1 @@
+{"name":"ad-rem-studio","private":true,"type":"module","scripts":{"build":"vite build"},"dependencies":{"@xyflow/react":"12.10.0","react":"19.2.1","react-dom":"19.2.1"},"devDependencies":{"vite":"6.4.1"}}

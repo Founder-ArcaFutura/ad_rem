@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "nodes": {
+    "capture": {
+      "module": [
+        "source.inbox",
+        1
+      ],
+      "config": {
+        "source": "manual",
+        "source_id": "observatory-note"
+      },
+      "inputs": {}
+    },
+    "classify": {
+      "module": [
+        "classify.memory",
+        1
+      ],
+      "config": {
+        "kind": "auto"
+      },
+      "inputs": {
+        "evidence": [
+          "capture",
+          "evidence"
+        ]
+      }
+    },
+    "resolve": {
+      "module": [
+        "memory.resolve_entity",
+        1
+      ],
+      "config": {},
+      "inputs": {
+        "packet": [
+          "classify",
+          "packet"
+        ]
+      }
+    },
+    "review": {
+      "module": [
+        "validate.formation",
+        1
+      ],
+      "config": {},
+      "inputs": {
+        "packet": [
+          "resolve",
+          "packet"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "packet": [
+      "review",
+      "packet"
+    ]
+  }
+}

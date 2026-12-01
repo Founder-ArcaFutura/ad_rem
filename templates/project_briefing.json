@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "nodes": {
+    "scope": {
+      "module": [
+        "scope.front",
+        1
+      ]
+    },
+    "obligations": {
+      "module": [
+        "memory.obligations",
+        1
+      ],
+      "inputs": {
+        "front": [
+          "scope",
+          "front"
+        ]
+      }
+    },
+    "assemble": {
+      "module": [
+        "context.briefing",
+        1
+      ],
+      "inputs": {
+        "batch": [
+          "obligations",
+          "batch"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "context": [
+      "assemble",
+      "context"
+    ]
+  }
+}

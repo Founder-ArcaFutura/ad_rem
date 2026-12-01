@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "nodes": {
+    "intent": {
+      "module": [
+        "scope.memory_intent",
+        1
+      ],
+      "config": {
+        "kind": "commitment",
+        "query": "observatory"
+      },
+      "inputs": {}
+    },
+    "retrieve": {
+      "module": [
+        "memory.recall_lexical",
+        1
+      ],
+      "config": {},
+      "inputs": {
+        "intent": [
+          "intent",
+          "intent"
+        ]
+      }
+    },
+    "assemble": {
+      "module": [
+        "context.memory",
+        1
+      ],
+      "config": {
+        "task": "research",
+        "reason": "Keyword-ranked evidence for the research question."
+      },
+      "inputs": {
+        "batch": [
+          "retrieve",
+          "batch"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "context": [
+      "assemble",
+      "context"
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "nodes": {
+    "scope": {
+      "module": [
+        "scope.front",
+        1
+      ],
+      "config": {
+        "front": "Boardy"
+      }
+    },
+    "search": {
+      "module": [
+        "memory.search",
+        1
+      ],
+      "inputs": {
+        "front": [
+          "scope",
+          "front"
+        ]
+      }
+    },
+    "route": {
+      "module": [
+        "route.matches",
+        1
+      ],
+      "inputs": {
+        "batch": [
+          "search",
+          "batch"
+        ]
+      }
+    },
+    "sources": {
+      "module": [
+        "research.sources",
+        1
+      ],
+      "inputs": {
+        "batch": [
+          "route",
+          "matches"
+        ]
+      }
+    },
+    "assemble": {
+      "module": [
+        "context.research",
+        1
+      ],
+      "inputs": {
+        "matches": [
+          "sources",
+          "batch"
+        ],
+        "empty": [
+          "route",
+          "empty"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "context": [
+      "assemble",
+      "context"
+    ]
+  }
+}
